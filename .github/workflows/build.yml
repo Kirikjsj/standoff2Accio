@@ -39,9 +39,19 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifact | Out-Null
-          Copy-Item x64\Release\opengl32.dll artifact\opengl32.dll
-          if (Test-Path x64\Release\opengl32.pdb) { Copy-Item x64\Release\opengl32.pdb artifact\opengl32.pdb }
-          Copy-Item README.md artifact\README.md
+          $dll = Get-ChildItem -Path . -Recurse -Filter opengl32.dll -ErrorAction SilentlyContinue |
+                 Where-Object { $_.FullName -notmatch '\\System32\\' } |
+                 Select-Object -First 1
+          if (-not $dll) {
+            Write-Error "opengl32.dll not found anywhere in workspace"
+            exit 1
+          }
+          Write-Host "Found DLL: $($dll.FullName)"
+          Copy-Item $dll.FullName artifact\opengl32.dll
+          $pdb = $dll.FullName -replace '\.dll$', '.pdb'
+          if (Test-Path $pdb) { Copy-Item $pdb artifact\opengl32.pdb }
+          if (Test-Path README.md) { Copy-Item README.md artifact\README.md }
+          Get-ChildItem artifact | Select-Object Name, Length
 
       - name: Upload artifact (Standoff2Cheat.zip)
         uses: actions/upload-artifact@v4
