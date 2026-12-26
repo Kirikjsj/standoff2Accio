@@ -32,11 +32,11 @@ EXPORTS
 	wglShareLists
 	wglSwapBuffers
 	wglSwapLayerBuffers
-	wglSwapMultipleBuffers
+	wglSwapMultipleBuffers = wglSwapMultipleBuffers_Proxy
 	wglUseFontBitmapsA
 	wglUseFontBitmapsW
-	wglUseFontOutlinesA
-	wglUseFontOutlinesW
+	wglUseFontOutlinesA = wglUseFontOutlinesA_Proxy
+	wglUseFontOutlinesW = wglUseFontOutlinesW_Proxy
 
 	; --- GDI shim set exported by opengl32 ---
 	GlmfBeginGlsBlock
