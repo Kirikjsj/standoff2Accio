@@ -136,11 +136,30 @@ extern "C" __declspec(dllexport) BOOL wglSwapBuffers(HDC dc) {
 	return r;
 }
 STUB(BOOL,   wglSwapLayerBuffers,      (HDC a, UINT b),                                    (a, b))
-STUB(DWORD,  wglSwapMultipleBuffers,   (UINT a, const void* b),                            (a, b))
-STUB(BOOL,   wglUseFontBitmapsA,       (HDC a, DWORD b, DWORD c, DWORD d),                 (a, b, c, d))
-STUB(BOOL,   wglUseFontBitmapsW,       (HDC a, DWORD b, DWORD c, DWORD d),                 (a, b, c, d))
-STUB(BOOL,   wglUseFontOutlinesA,      (HDC a, DWORD b, DWORD c, DWORD d, float e, float f, int g, void* h), (a,b,c,d,e,f,g,h))
-STUB(BOOL,   wglUseFontOutlinesW,      (HDC a, DWORD b, DWORD c, DWORD d, float e, float f, int g, void* h), (a,b,c,d,e,f,g,h))
+
+// The three functions below conflict with wingdi.h declarations from Windows SDK 10.0.26100.0
+// when declared with their original names under extern "C". Renamed to *_Proxy and exported
+// via aliases in proxy_exports.def.
+extern "C" __declspec(dllexport) DWORD wglSwapMultipleBuffers_Proxy(UINT a, const void* b) {
+	using FN = DWORD(*)(UINT, const void*);
+	return ((FN)proxy::g_real[proxy::IDX_wglSwapMultipleBuffers])(a, b);
+}
+extern "C" __declspec(dllexport) BOOL wglUseFontBitmapsA(HDC a, DWORD b, DWORD c, DWORD d) {
+	using FN = BOOL(*)(HDC, DWORD, DWORD, DWORD);
+	return ((FN)proxy::g_real[proxy::IDX_wglUseFontBitmapsA])(a, b, c, d);
+}
+extern "C" __declspec(dllexport) BOOL wglUseFontBitmapsW(HDC a, DWORD b, DWORD c, DWORD d) {
+	using FN = BOOL(*)(HDC, DWORD, DWORD, DWORD);
+	return ((FN)proxy::g_real[proxy::IDX_wglUseFontBitmapsW])(a, b, c, d);
+}
+extern "C" __declspec(dllexport) BOOL wglUseFontOutlinesA_Proxy(HDC a, DWORD b, DWORD c, DWORD d, float e, float f, int g, void* h) {
+	using FN = BOOL(*)(HDC, DWORD, DWORD, DWORD, float, float, int, void*);
+	return ((FN)proxy::g_real[proxy::IDX_wglUseFontOutlinesA])(a, b, c, d, e, f, g, h);
+}
+extern "C" __declspec(dllexport) BOOL wglUseFontOutlinesW_Proxy(HDC a, DWORD b, DWORD c, DWORD d, float e, float f, int g, void* h) {
+	using FN = BOOL(*)(HDC, DWORD, DWORD, DWORD, float, float, int, void*);
+	return ((FN)proxy::g_real[proxy::IDX_wglUseFontOutlinesW])(a, b, c, d, e, f, g, h);
+}
 
 // glmf (undocumented, treat as blind passthrough — never called by games anyway)
 STUB_VOID(GlmfBeginGlsBlock, (void* a), (a))
