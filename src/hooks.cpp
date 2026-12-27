@@ -145,11 +145,6 @@ namespace hooks {
 	}
 
 	// ---------------- wglGetProcAddress ----------------
-	// If BlueStacks's GLES translator requests one of the modern GL entry points
-	// we care about, grab a copy of the real pointer, then return the real one
-	// (we don't need to rewrite the pointer BlueStacks sees — we only need our
-	// own copy to call manually). The exception is glUseProgram and
-	// glGetUniformLocation which we DO want to intercept, so we return our stubs.
 	static void glUseProgram_hook(unsigned program);
 	static int  glGetUniformLocation_hook(unsigned program, const char* name);
 
@@ -194,7 +189,6 @@ namespace hooks {
 
 	static int glGetUniformLocation_hook(unsigned program, const char* name) {
 		int loc = gl::p_glGetUniformLocation ? gl::p_glGetUniformLocation(program, name) : -1;
-		// Opportunistic: capture color-ish locs here too in case probe missed them.
 		if (name && loc >= 0) {
 			if (strstr(name, "u_color") || strstr(name, "_Color") ||
 				strstr(name, "u_MainColor") || strstr(name, "u_Tint") ||
@@ -208,42 +202,27 @@ namespace hooks {
 	}
 
 	// ---------------- draw interceptors ----------------
+	// TEMP: disabled chams wrap to isolate BlueStacks crash
 	void on_draw_elements(unsigned mode, int count, unsigned type, const void* indices) {
 		init_once();
-
-		if (!g_cfg.panic.load() &&
-			(g_cfg.chams_enabled.load() || g_cfg.esp_enabled.load()) &&
-			esp::is_player_draw(mode, count, type))
-		{
-			chams::wrap_draw_elements(mode, count, type, indices);
-			return;
-		}
 		if (gl::p_glDrawElements) gl::p_glDrawElements(mode, count, type, indices);
 	}
 
 	void on_draw_arrays(unsigned mode, int first, int count) {
 		init_once();
-		if (!g_cfg.panic.load() &&
-			(g_cfg.chams_enabled.load() || g_cfg.esp_enabled.load()) &&
-			esp::is_player_draw_arrays(mode, count))
-		{
-			chams::wrap_draw_arrays(mode, first, count);
-			return;
-		}
 		if (gl::p_glDrawArrays) gl::p_glDrawArrays(mode, first, count);
 	}
 
 	// ---------------- swap ----------------
 	void on_swap_pre(HDC dc) {
 		init_once();
-		// refresh viewport (used by GUI positioning)
 		if (gl::p_glGetIntegerv) gl::p_glGetIntegerv(GL_VIEWPORT, g_frame.viewport);
 
 		// hotkeys
 		if (utils::key_pressed_edge(g_cfg.key_menu))  g_cfg.menu_open = !g_cfg.menu_open;
 		if (utils::key_pressed_edge(g_cfg.key_panic)) g_cfg.panic     = !g_cfg.panic;
 
-		// TEMP: disabled ImGui render to diagnose BlueStacks crash after [gui] initialized
+		// TEMP: disabled ImGui render to isolate BlueStacks crash
 		// if (!g_cfg.panic.load()) gui::render_frame(dc);
 	}
 	void on_swap_post(HDC /*dc*/) { /* nothing — swap already happened */ }
