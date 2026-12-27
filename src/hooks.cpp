@@ -243,7 +243,8 @@ namespace hooks {
 		if (utils::key_pressed_edge(g_cfg.key_menu))  g_cfg.menu_open = !g_cfg.menu_open;
 		if (utils::key_pressed_edge(g_cfg.key_panic)) g_cfg.panic     = !g_cfg.panic;
 
-		if (!g_cfg.panic.load()) gui::render_frame(dc);
+		// TEMP: disabled ImGui render to diagnose BlueStacks crash after [gui] initialized
+		// if (!g_cfg.panic.load()) gui::render_frame(dc);
 	}
 	void on_swap_post(HDC /*dc*/) { /* nothing — swap already happened */ }
 
